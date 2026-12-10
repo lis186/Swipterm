@@ -57,6 +57,7 @@ nonisolated struct HostCommands: Sendable {
             ("pick", "[options] [<dest>]", "Import files or photos from the host"),
         ]
         list.append(("location", "[options]", "Read device location"))
+        list.append(("say", "[options] [<text>...]", "Speak text aloud on the host"))
         list.append(("caffeinate", "[\(caffeinateModes.map(\.value).joined(separator: "|"))]", "Manage background execution"))
         #if DEBUG || SIDELOAD
             list.append(("jit", "[status|on|off|token <token>]", "Manage JIT compilation"))
@@ -185,6 +186,7 @@ nonisolated struct HostCommands: Sendable {
             case "share": Self.commandUsage("share")
             case "save": Self.commandUsage("save")
             case "pick": Self.pickUsage
+            case "say": Self.sayUsage
             case "mount": Self.mountUsage
             case "umount", "unmount": Self.umountUsage
             case "port": Self.portUsage
@@ -213,6 +215,8 @@ nonisolated struct HostCommands: Sendable {
             return try await handlePick(invocation, arguments: rest)
         case "location":
             return try await handleLocation(invocation, arguments: rest)
+        case "say":
+            return try await handleSay(invocation, arguments: rest)
         case "caffeinate":
             return try await handleCaffeinate(invocation, arguments: rest)
         #if DEBUG || SIDELOAD
@@ -430,7 +434,7 @@ nonisolated struct HostCommands: Sendable {
             guard words.count == 2 else { return [] }
             return completionShells.filter { $0.value.hasPrefix(current) }
 
-        case "open", "share", "save", "reclaim", "restart":
+        case "open", "share", "save", "say", "reclaim", "restart":
             guard current.hasPrefix("-") else { return [] }
             return helpFlags.filter { $0.value.hasPrefix(current) }
 

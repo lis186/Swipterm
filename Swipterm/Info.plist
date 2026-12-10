@@ -28,6 +28,9 @@
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>location</string>
+#if defined(DEBUG) || defined(SIDELOAD)
+		<string>audio</string>
+#endif
 	</array>
 	<key>UTExportedTypeDeclarations</key>
 	<array>
