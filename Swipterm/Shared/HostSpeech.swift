@@ -79,10 +79,15 @@ final class HostSpeech: NSObject, AVSpeechSynthesizerDelegate {
         }
     }
 
-    /// Picks the voice for an utterance. Returning nil uses the system's default voice.
+    /// Uses `language` when given; otherwise a Chinese voice for text with CJK ideographs
+    /// (agent output often mixes them with English) and English for the rest.
+    /// Prefers the highest-quality installed voice for that language.
     static func voice(for text: String, language: String?) -> AVSpeechSynthesisVoice? {
-        // TODO: choose a voice when no --language is given (see the request in the conversation)
-        language.flatMap(AVSpeechSynthesisVoice.init(language:))
+        let code = language ?? (text.unicodeScalars.contains { $0.properties.isIdeographic } ? "zh-TW" : "en-US")
+        return AVSpeechSynthesisVoice.speechVoices()
+            .filter { $0.language == code }
+            .max { $0.quality.rawValue < $1.quality.rawValue }
+            ?? AVSpeechSynthesisVoice(language: code)
     }
 
     nonisolated func speechSynthesizer(_: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
